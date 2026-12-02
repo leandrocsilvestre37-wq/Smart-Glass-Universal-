@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081522">
+  <meta name="description" content="UNIVERSAL AI GLASSES — uma nova interface entre pessoas, inteligência artificial e dispositivos.">
+  <title>UNIVERSAL AI GLASSES | MVP</title>
+  <style>
+    :root{color-scheme:dark;--bg:#081522;--panel:#102337;--line:#25445b;--cyan:#54d5df;--text:#f3f8fc;--muted:#a9bdcc;--soft:#18364d}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#19405a 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{max-width:1040px;margin:auto;padding:28px 20px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:18px}
+    .brand{font-size:13px;font-weight:800;letter-spacing:.16em}.brand span{color:var(--cyan)}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#70d8a2;box-shadow:0 0 12px #70d8a2}
+    .hero{text-align:center;padding:54px 0 34px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}.hero h1{font-size:clamp(32px,6vw,58px);line-height:1.04;letter-spacing:-.045em;margin:12px 0}.hero p{max-width:650px;margin:0 auto;color:var(--muted);font-size:17px}
+    .flow{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:26px 0 42px}.step{border:1px solid var(--line);background:#0d2031;padding:9px 14px;border-radius:10px;font-size:12px;font-weight:700}.arrow{color:var(--cyan)}
+    .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.panel{background:linear-gradient(160deg,#122b40,#0d1d2c);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}.panel h2{font-size:18px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+    .preview{height:270px;border:1px dashed #42627a;border-radius:14px;background:#091827;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);text-align:center;padding:12px}.preview img{width:100%;height:100%;object-fit:contain;display:none}.preview.has-image img{display:block}.preview.has-image .placeholder{display:none}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer;font-size:14px}.primary{background:var(--cyan);color:#05202a}.secondary{background:var(--soft);color:var(--text);border:1px solid #31536c}.btn:disabled{opacity:.5;cursor:not-allowed}
+    label{display:block;color:#d8e6ef;font-size:13px;font-weight:700;margin:17px 0 7px}textarea{width:100%;min-height:88px;resize:vertical;background:#091827;color:var(--text);border:1px solid #31536c;border-radius:10px;padding:12px;font:inherit;font-size:14px}textarea:focus{outline:2px solid var(--cyan);border-color:transparent}
+    .consent{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:12px;margin:15px 0}.consent input{margin-top:3px;accent-color:var(--cyan)}
+    .result{min-height:220px;background:#091827;border:1px solid #25445b;border-radius:14px;padding:16px;color:#dbeaf2;white-space:pre-wrap;font-size:14px}.result.empty{color:#7892a5;display:flex;align-items:center;justify-content:center;text-align:center}
+    .result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.notice{font-size:12px;color:var(--muted);margin-top:14px}.error{color:#ffb5a8}.footer{text-align:center;color:#71899b;font-size:12px;margin-top:34px}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding-top:40px}.preview{height:230px}.wrap{padding-inline:14px}.panel{padding:17px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top"><div class="brand">UNIVERSAL <span>AI</span> GLASSES</div><div class="status"><i class="dot"></i> MVP • ambiente de demonstração</div></header>
+    <section class="hero">
+      <div class="eyebrow">People • AI • Devices</div>
+      <h1>A tecnologia se adapta<br>ao ser humano.</h1>
+      <p>Uma primeira prova de conceito da plataforma UNIVERSAL AI GLASSES: capturar o mundo, compreender o contexto e devolver uma resposta por voz.</p>
+      <div class="flow"><span class="step">01 · CÂMERA</span><span class="arrow">→</span><span class="step">02 · ANDROID</span><span class="arrow">→</span><span class="step">03 · IA</span><span class="arrow">→</span><span class="step">04 · ÁUDIO</span></div>
+    </section>
+    <section class="grid">
+      <div class="panel">
+        <h2>Visão inteligente</h2><p class="sub">Use a câmera do celular ou selecione uma imagem.</p>
+        <div class="preview" id="preview"><div class="placeholder">Sua imagem aparecerá aqui<br><small>JPG, PNG ou WEBP · até 8 MB</small></div><img id="previewImage" alt="Prévia da captura"></div>
+        <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+        <div class="actions"><button class="btn primary" id="captureBtn">Abrir câmera</button><button class="btn secondary" id="chooseBtn">Escolher imagem</button></div>
+        <label for="question">O que você gostaria de saber?</label>
+        <textarea id="question" maxlength="1200" placeholder="Ex.: O que é esse objeto? Como funciona? Há algo importante nesta cena?"></textarea>
+        <label class="consent"><input id="consent" type="checkbox"><span>Autorizo o envio desta imagem para análise por inteligência artificial. A imagem é processada em memória e não é armazenada por este aplicativo.</span></label>
+        <button class="btn primary" id="analyzeBtn" disabled>Analisar imagem com IA</button>
+        <p class="notice" id="statusText" role="status">A captura só será enviada após sua autorização.</p>
+      </div>
+      <div class="panel">
+        <h2>Resposta contextual</h2><p class="sub">A IA interpreta a imagem e responde em português.</p>
+        <div class="result empty" id="result" aria-live="polite">A resposta aparecerá aqui após a análise.</div>
+        <div class="result-actions"><button class="btn secondary" id="speakBtn" disabled>▶ Ouvir resposta</button><button class="btn secondary" id="stopBtn" disabled>■ Parar áudio</button></div>
+        <p class="notice">Nesta fase, o áudio é reproduzido pelo próprio celular. A saída para os óculos será integrada após validação do hardware e do SDK.</p>
+      </div>
+    </section>
+    <footer class="footer">UNIVERSAL AI GLASSES · Protótipo inicial de software · Não conectado a óculos físicos</footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
