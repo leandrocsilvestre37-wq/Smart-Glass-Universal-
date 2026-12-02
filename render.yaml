@@ -3,7 +3,7 @@ services:
     name: universal-ai-glasses-mvp
     runtime: node
     plan: free
-    autoDeployTrigger: off
+    autoDeployTrigger: commit
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
