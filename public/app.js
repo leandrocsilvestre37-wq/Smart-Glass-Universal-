@@ -11,6 +11,7 @@ const statusText = document.getElementById("statusText");
 const speakBtn = document.getElementById("speakBtn");
 const stopBtn = document.getElementById("stopBtn");
 let selectedFile = null;
+let previewUrl = null;
 let answerText = "";
 
 captureBtn.addEventListener("click", () => imageInput.click());
@@ -28,11 +29,21 @@ imageInput.addEventListener("change", () => {
     imageInput.value = "";
     return;
   }
-  selectedFile = file;
-  previewImage.src = URL.createObjectURL(file);
-  preview.classList.add("has-image");
+
+  // Consentimento deve ser renovado para cada imagem selecionada.
+  consent.checked = false;
   updateButton();
-  setStatus("Imagem selecionada. Marque a autorização para enviar à IA.");
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  selectedFile = file;
+  previewUrl = URL.createObjectURL(file);
+  previewImage.src = previewUrl;
+  preview.classList.add("has-image");
+  answerText = "";
+  setResult("A resposta aparecerá aqui após a análise.", true);
+  speakBtn.disabled = true;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  stopBtn.disabled = true;
+  setStatus("Imagem selecionada. Autorize o envio desta imagem para continuar.");
 });
 
 consent.addEventListener("change", updateButton);
@@ -54,6 +65,8 @@ analyzeBtn.addEventListener("click", async () => {
   captureBtn.disabled = true;
   chooseBtn.disabled = true;
   speakBtn.disabled = true;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  stopBtn.disabled = true;
   setResult("Analisando a imagem…");
   setStatus("Enviando imagem para análise segura. Isso pode levar alguns segundos.");
   const form = new FormData();
@@ -85,6 +98,7 @@ speakBtn.addEventListener("click", () => {
   utterance.rate = 1;
   utterance.onstart = () => { stopBtn.disabled = false; };
   utterance.onend = () => { stopBtn.disabled = true; };
+  utterance.onerror = () => { stopBtn.disabled = true; };
   window.speechSynthesis.speak(utterance);
 });
 stopBtn.addEventListener("click", () => {
