@@ -9,6 +9,9 @@ const PORT = process.env.PORT || 3000;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 app.disable("x-powered-by");
+// Render runs behind a reverse proxy; trust its first proxy hop so
+// per-IP rate limiting uses the visitor IP instead of the shared proxy IP.
+app.set("trust proxy", 1);
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
