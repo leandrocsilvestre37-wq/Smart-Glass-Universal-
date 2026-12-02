@@ -45,3 +45,9 @@ O arquivo `render.yaml` descreve a configuração inicial para Blueprint.
 2. Testar em Android com HTTPS, câmera, análise e áudio.
 3. Definir interfaces substituíveis para origem da imagem e saída de áudio.
 4. Integrar SDK de óculos somente após documentação, hardware e autorização.
+
+## Publicar com um clique no Render
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/leandrocsilvestre37-wq/Smart-Glass-Universal-)
+
+Ao abrir, entre na sua conta Render, confira o serviço proposto e aprove a criação. Na etapa de configuração, informe a chave da API OpenAI no campo privado `OPENAI_API_KEY`; não coloque essa chave no GitHub nem a envie por mensagem. Depois acompanhe o primeiro deploy no painel Render.
