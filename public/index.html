@@ -24,7 +24,12 @@
   </style>
 </head>
 <body>
-  <main class="wrap">
+  <section id="loginGate" class="wrap" hidden style="max-width:480px;padding-top:12vh">
+    <div class="panel"><div class="brand">UNIVERSAL <span>AI</span> GLASSES</div><h1 style="font-size:28px;margin-top:24px">Acesso protegido</h1><p class="sub">Informe a senha de acesso para utilizar o protótipo.</p>
+      <form id="loginForm"><label for="loginPassword">Senha de acesso</label><input id="loginPassword" type="password" autocomplete="current-password" required style="width:100%;background:#091827;color:var(--text);border:1px solid #31536c;border-radius:10px;padding:13px;font:inherit"><button class="btn primary" type="submit" style="margin-top:14px;width:100%">Entrar</button><p id="loginError" class="notice error" role="alert"></p></form>
+    </div>
+  </section>
+  <main class="wrap" id="appShell" hidden>
     <header class="top"><div class="brand">UNIVERSAL <span>AI</span> GLASSES</div><div class="status"><i class="dot"></i> MVP • ambiente de demonstração</div></header>
     <section class="hero">
       <div class="eyebrow">People • AI • Devices</div>
