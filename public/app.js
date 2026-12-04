@@ -14,6 +14,41 @@ let selectedFile = null;
 let previewUrl = null;
 let answerText = "";
 
+const loginGate = document.getElementById("loginGate");
+const appShell = document.getElementById("appShell");
+const loginForm = document.getElementById("loginForm");
+const loginError = document.getElementById("loginError");
+async function checkSession() {
+  try {
+    const response = await fetch("/api/session");
+    const data = await response.json();
+    loginGate.hidden = data.authenticated;
+    appShell.hidden = !data.authenticated;
+  } catch {
+    loginGate.hidden = false;
+    appShell.hidden = true;
+    loginError.textContent = "Não foi possível verificar o acesso. Atualize a página.";
+  }
+}
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  loginError.textContent = "";
+  const button = loginForm.querySelector("button");
+  button.disabled = true;
+  try {
+    const response = await fetch("/api/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: document.getElementById("loginPassword").value })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Não foi possível entrar.");
+    loginForm.reset();
+    await checkSession();
+  } catch (error) { loginError.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+checkSession();
+
 captureBtn.addEventListener("click", () => imageInput.click());
 chooseBtn.addEventListener("click", () => imageInput.click());
 imageInput.addEventListener("change", () => {
