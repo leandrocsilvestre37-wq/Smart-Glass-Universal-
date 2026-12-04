@@ -26,7 +26,8 @@ Acesse http://localhost:3000.
 1. Crie um Web Service a partir deste repositório.
 2. Build command: `npm install`
 3. Start command: `npm start`
-4. Adicione `APP_PASSWORD` (senha forte escolhida por você) e `SESSION_SECRET` (segredo aleatório longo) como variáveis privadas no painel do Render.\n5. Adicione `OPENAI_API_KEY` como variável privada no painel do Render.
+4. Adicione `APP_PASSWORD` (senha forte escolhida por você) e `SESSION_SECRET` (segredo aleatório longo) como variáveis privadas no painel do Render.
+5. Adicione `OPENAI_API_KEY` como variável privada no painel do Render.
 5. Opcional: configure `OPENAI_MODEL` (padrão: `gpt-4.1-mini`).
 6. Use `/health` para verificar o serviço.
 
@@ -35,7 +36,8 @@ O arquivo `render.yaml` descreve a configuração inicial para Blueprint.
 ## Limites e segurança
 - O aplicativo não armazena imagens, mas a imagem é enviada ao provedor de IA para processamento quando o usuário autoriza.
 - Não coloque a chave de API no frontend, no GitHub ou em mensagens.
-- O serviço exige senha de acesso, usa cookie de sessão assinado (HttpOnly/SameSite), limita tentativas de login e limita requisições de análise por IP.\n- Configure `APP_PASSWORD` e `SESSION_SECRET` como segredos privados no Render; não os publique no GitHub.
+- O serviço exige senha de acesso, usa cookie de sessão assinado (HttpOnly/SameSite), limita tentativas de login e limita requisições de análise por IP.
+- Configure `APP_PASSWORD` e `SESSION_SECRET` como segredos privados no Render; não os publique no GitHub.
 - O áudio usa a síntese de voz do navegador/celular.
 - Não há integração com o hardware GS4 MAX ou outro wearable nesta fase.
 - O serviço de hospedagem e o uso da API podem gerar custos conforme o plano e consumo. Nenhum upgrade ou compra é realizado por este código.
