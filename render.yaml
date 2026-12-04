@@ -10,7 +10,11 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 20
-      - key: APP_PASSWORD\n        sync: false\n      - key: SESSION_SECRET\n        sync: false\n      - key: OPENAI_API_KEY
+      - key: APP_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: OPENAI_API_KEY
         sync: false
       - key: OPENAI_MODEL
         value: gpt-4.1-mini
