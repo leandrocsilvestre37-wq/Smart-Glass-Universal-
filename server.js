@@ -3,6 +3,7 @@ const helmet = require("helmet");
 const multer = require("multer");
 const { rateLimit } = require("express-rate-limit");
 const path = require("path");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -26,7 +27,62 @@ app.use(helmet({
     }
   }
 }));
+app.use(express.json({ limit: "10kb" }));
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
+
+// Stateless, signed session cookie. No password or session token is stored in the browser JS.
+const SESSION_TTL_SECONDS = 8 * 60 * 60;
+const cookieName = "uag_session";
+function sign(value) {
+  return crypto.createHmac("sha256", process.env.SESSION_SECRET).update(value).digest("base64url");
+}
+function safeEqual(a, b) {
+  const left = Buffer.from(String(a));
+  const right = Buffer.from(String(b));
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
+function readSession(req) {
+  const raw = (req.headers.cookie || "").split(";").map(v => v.trim()).find(v => v.startsWith(cookieName + "="));
+  if (!raw || !process.env.SESSION_SECRET) return false;
+  const token = decodeURIComponent(raw.slice(cookieName.length + 1));
+  const dot = token.lastIndexOf(".");
+  if (dot < 1) return false;
+  const payload = token.slice(0, dot);
+  if (!safeEqual(token.slice(dot + 1), sign(payload))) return false;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    return Number.isInteger(data.exp) && data.exp > Math.floor(Date.now() / 1000);
+  } catch { return false; }
+}
+function setSessionCookie(res, value, maxAge) {
+  const secure = process.env.NODE_ENV === "production";
+  res.setHeader("Set-Cookie", `${cookieName}=${encodeURIComponent(value)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure ? "; Secure" : ""}`);
+}
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Muitas tentativas de login. Aguarde 15 minutos." }
+});
+app.post("/api/login", loginLimiter, (req, res) => {
+  const password = process.env.APP_PASSWORD;
+  if (!password || !process.env.SESSION_SECRET) return res.status(503).json({ error: "Autenticação ainda não configurada no servidor." });
+  if (!safeEqual(req.body?.password || "", password)) return res.status(401).json({ error: "Senha incorreta." });
+  const payload = Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS })).toString("base64url");
+  setSessionCookie(res, `${payload}.${sign(payload)}`, SESSION_TTL_SECONDS);
+  res.json({ authenticated: true });
+});
+app.get("/api/session", (req, res) => res.json({ authenticated: readSession(req) }));
+app.post("/api/logout", (_req, res) => {
+  res.setHeader("Set-Cookie", `${cookieName}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${process.env.NODE_ENV === "production" ? "; Secure" : ""}`);
+  res.json({ authenticated: false });
+});
+function requireAuth(req, res, next) {
+  if (!process.env.APP_PASSWORD || !process.env.SESSION_SECRET) return res.status(503).json({ error: "Autenticação ainda não configurada no servidor." });
+  if (!readSession(req)) return res.status(401).json({ error: "Faça login para utilizar o aplicativo." });
+  next();
+}
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -55,7 +111,7 @@ app.get("/health", (_req, res) => {
   });
 });
 
-app.post("/api/analyze", analyzeLimiter, upload.single("image"), async (req, res) => {
+app.post("/api/analyze", requireAuth, analyzeLimiter, upload.single("image"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: "Capture ou selecione uma imagem primeiro." });
     if (!process.env.OPENAI_API_KEY) {
